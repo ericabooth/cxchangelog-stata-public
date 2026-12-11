@@ -1,5 +1,5 @@
 * ===========================================================================
-* test_cxchangelog.do -- test battery for cxchangelog v0.1.2
+* test_cxchangelog.do -- test battery for cxchangelog v0.1.3
 * Run in batch from the package folder, or set $pkgroot to it first:
 *     stata-mp -b do test_cxchangelog.do
 * Judge the run by the log: no r(NNN) errors, no "assertion is false".
@@ -421,6 +421,19 @@ quietly log close wtab2
 _cx_countin "$cxtest/w_tab2.log" "strict quote binding read 1 row(s); loose binding read 3 row(s)"
 assert r(hits) == 1
 set linesize `ls0'
+
+* ---------------------------------------------------------------------------
+* 6b. A header-only crosswalk (0.1.3): the "no usable rows" message and
+*     r(2000), not a bare "invalid syntax" from a loop over zero waves
+* ---------------------------------------------------------------------------
+tempname hh
+file open `hh' using "$cxtest/hdronly.csv", write replace
+file write `hh' "wave,concept,wording" _n
+file close `hh'
+capture noisily cxchangelog using "$cxtest/hdronly.csv", wave(wave) ///
+    concept(concept) wording(wording)
+assert _rc == 2000
+di as res "TEST 6b OK: header-only crosswalk stops with r(2000)"
 
 * ---------------------------------------------------------------------------
 * 7. Clean up every file this test created

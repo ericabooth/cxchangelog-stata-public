@@ -1,5 +1,9 @@
-*! version 0.1.2  20261109  Eric A. Booth, Sr Researcher, Texas 2036
+*! version 0.1.3  20261211  Eric A. Booth, Sr Researcher, Texas 2036
 *! cxchangelog: rebuild a cross-wave survey codebook from a long-format crosswalk
+*! 0.1.3: a crosswalk with no data rows (or none with a concept and a wave)
+*!        stops with the "no usable rows" message and r(2000); 0.1.2 stopped
+*!        with a bare "invalid syntax", r(198).  The stray-quote scan skips
+*!        a file with no rows.
 *! 0.1.2: tempfiles are quoted, so a temp folder whose path has a space
 *!        works; csv output quotes every string cell, so wording with a
 *!        line break stays one CSV field; a wave in which every wording is
@@ -305,7 +309,7 @@ program define cxchangelog, rclass
     }
 
     * ---- header -----------------------------------------------------------------------
-    di as txt _n "cxchangelog 0.1.2"
+    di as txt _n "cxchangelog 0.1.3"
     di as txt "  crosswalk: " as res `"`using'"'
     di as txt "  concepts: " as res `n_concepts' as txt "    waves: " as res `n_waves'
     di as txt "  wave-over-wave: " as res `n_added' as txt " added, "  ///
@@ -697,6 +701,10 @@ program define _cxc_prep, rclass
     * the wave list comes from every row with a concept and a wave, so a wave
     * in which every wording is blank (nothing fielded) is still a wave
     quietly drop if _cxconcept == "" | _cxwkey == ""
+    if _N == 0 {
+        di as err "no usable rows in `tag': every row lacks a concept, a wave, or a wording"
+        exit 2000
+    }
     sort _cxwnum _cxconcept
     quietly egen int _cxworder = group(_cxwnum)
     quietly summarize _cxworder, meanonly
