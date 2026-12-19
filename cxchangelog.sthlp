@@ -37,12 +37,12 @@ subject to the stray-quote rule described under {opt strictquotes}.
 {synopthdr}
 {synoptline}
 {syntab :Required}
-{synopt :{cmd:wave(}{it:column}{cmd:)}}column holding the wave identifier{p_end}
-{synopt :{cmd:concept(}{it:column}{cmd:)}}column holding the stable concept/item id{p_end}
-{synopt :{cmd:wording(}{it:column}{cmd:)}}column holding the question wording; blank = not fielded that wave{p_end}
+{synopt :{cmd:wave(}{it:column}{cmd:)}}column containing the wave identifier{p_end}
+{synopt :{cmd:concept(}{it:column}{cmd:)}}column containing the stable concept/item id{p_end}
+{synopt :{cmd:wording(}{it:column}{cmd:)}}column containing the question wording; blank = not fielded that wave{p_end}
 
 {syntab :Optional}
-{synopt :{cmd:options(}{it:column}{cmd:)}}column holding the response options; adds an options-by-wave sheet{p_end}
+{synopt :{cmd:options(}{it:column}{cmd:)}}column containing the response options; adds an options-by-wave sheet{p_end}
 {synopt :{cmd:study(}{it:column}{cmd:)}}column tagging the study/module; adds a study coverage sheet{p_end}
 {synopt :{cmd:summary}}display and export a per-wave change summary (added/removed/reworded){p_end}
 {synopt :{cmd:compare(}{it:filename}{cmd:)}}diff against a prior crosswalk vintage (same column names){p_end}
@@ -143,19 +143,19 @@ codebook silently loses concepts.  Unless {opt strictquotes} is given,
 {p 8 10 2}o  If no string cell contains a line break, the strict result is
 kept.  The file is read once and nothing is printed.{p_end}
 {p 8 10 2}o  Otherwise each cell that contains a line break is split at its
-line breaks.  A line after the first {it:looks like a data row} when it holds
+line breaks.  A line after the first {it:looks like a data row} when it contains
 at least {it:k}-1 delimiters, where {it:k} is the number of columns of the
 strict read and the delimiter is the one of comma, tab, semicolon, or pipe that
 splits the file's first line into {it:k} fields.  When {it:k} <= 2 that test is
 too weak, so the line must also start with an id-like token (digits,
 optionally after up to four letters and a {cmd:_} or {cmd:-}, such as
 {cmd:17}, {cmd:Q12}, {cmd:id_003}, or {cmd:2024-001}), and the first column of
-the file must hold such values.{p_end}
+the file must contain such values.{p_end}
 {p 8 10 2}o  If any line looks like a data row, a stray quote joined rows.
 {cmd:cxchangelog} prints a warning that names the file, the row and column of
 the strict read where the joined cell starts, and the strict and loose row
 counts, then reads the file again with the default loose binding and keeps
-that result.  Every row survives, but the cell that holds the stray quote runs
+that result.  Every row survives, but the cell that contains the stray quote runs
 to the end of its line, so repair that cell upstream.{p_end}
 {p 8 10 2}o  If no line looks like a data row, the line breaks are genuine
 multi-line wording: the strict result is kept and nothing is printed.{p_end}
@@ -164,7 +164,7 @@ multi-line wording: the strict result is kept and nothing is printed.{p_end}
 warning and the loose result: the stray-quote reading wins, so the multi-line
 wording splits too (its fragment rows are dropped as unusable).  Repair the
 stray quote upstream, or save the crosswalk as {cmd:.xlsx}.  A genuine
-multi-line wording whose later line happens to hold {it:k}-1 delimiters is also
+multi-line wording whose later line happens to contain {it:k}-1 delimiters is also
 read as a stray quote; specify {opt strictquotes} for such a file.{p_end}
 
 

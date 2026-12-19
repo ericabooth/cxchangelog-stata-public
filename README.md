@@ -11,8 +11,8 @@ whole inventory from one long-format crosswalk file (one row per concept per
 wave, saved as `.xlsx`, `.xls`, or `.csv`), so the answer to "did we change
 this question in 2024?" is the same no matter who runs it.
 
-Given the crosswalk and three column mappings — the wave identifier, the
-stable concept id, and the question wording — the command writes an
+Given the crosswalk and three column mappings (the wave identifier, the
+stable concept id, and the question wording), the command writes an
 items-by-wave grid (one row per concept, one wording column per wave, blank
 cell = not fielded), counts what was added, removed, and reworded wave over
 wave, and can diff the entire crosswalk against a frozen prior vintage to
@@ -20,7 +20,7 @@ show exactly what shifted between releases. Optional mappings add an
 options-by-wave sheet (response-option text) and a study coverage matrix
 (fielded-item counts by study or module).
 
-Everything lands in one Excel workbook, one sheet per table, or in one
+The command writes everything to one Excel workbook, one sheet per table, or to one
 `.csv` file per table with the `csv` option. The command reads the crosswalk
 file itself; the data in memory are preserved and restored untouched. There
 are no dependencies beyond Stata 16.0.
@@ -105,17 +105,17 @@ See `help cxchangelog` for details on every option.
   - If no string cell contains a line break, the strict result is kept (one
     read of the file, nothing printed).
   - Otherwise each cell with a line break is split at its line breaks. A line
-    after the first looks like a data row when it holds at least k-1
+    after the first looks like a data row when it contains at least k-1
     delimiters, where k is the number of columns of the strict read and the
     delimiter is the one of comma, tab, semicolon, or pipe that splits the
     file's first line into k fields. When k <= 2, the line must also start
     with an id-like token (digits, optionally after up to four letters and a
     `_` or `-`, such as `17`, `Q12`, `id_003`, or `2024-001`), and the file's
-    first column must hold such values.
+    first column must contain such values.
   - If any line looks like a data row, `cxchangelog` warns, naming the file,
     the row and column of the strict read where the joined cell starts, and
     the strict and loose row counts, and keeps the default loose result.
-    Every row survives, but the cell holding the stray quote runs to the end
+    Every row survives, but the cell containing the stray quote runs to the end
     of its line, so repair that cell upstream.
   - If none does, the line breaks are genuine multi-line wording: the strict
     result is kept and nothing is printed.
@@ -123,7 +123,7 @@ See `help cxchangelog` for details on every option.
   A file with both a genuine multi-line wording and a stray quote gets the
   warning and the loose result (the stray-quote reading wins, so the
   multi-line wording splits too); repair it upstream or save it as `.xlsx`. A
-  genuine multi-line wording whose later line happens to hold k-1 delimiters
+  genuine multi-line wording whose later line happens to contain k-1 delimiters
   is also read as a stray quote; use `strictquotes` for such a file.
 
 ## Changes
