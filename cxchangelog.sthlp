@@ -247,6 +247,18 @@ styling and codes in the workbook) are accepted in the syntax but exit with
 error 198 in 0.1.x.
 
 
+{title:Companion book}
+
+{pstd}
+{cmd:cxchangelog} is used in Chapter 5 of:
+
+{phang}
+Booth, E. A., and E. Teas.  January 2027.
+{it:Applied Program Evaluation Using Stata: A Practical Workflow from Data to}
+{it:Deliverables}.  Austin, TX: Applied Evidence Press.
+{browse "https://ericabooth.github.io/applied-evaluation-stata/"}{p_end}
+
+
 {title:Author}
 
 {pstd}
