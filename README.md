@@ -137,4 +137,7 @@ See `help cxchangelog` for details on every option.
 
 MIT. See [LICENSE](LICENSE). Copyright (c) 2026 Eric A. Booth.
 
-Support: eric.a.booth@gmail.com
+## Author
+
+Eric A. Booth, Sr Researcher, Texas 2036 (eric.a.booth@gmail.com).
+
