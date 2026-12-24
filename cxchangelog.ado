@@ -1,22 +1,11 @@
 *! version 0.1.3  20261211  Eric A. Booth, Sr Researcher, Texas 2036
 *! cxchangelog: rebuild a cross-wave survey codebook from a long-format crosswalk
-*! 0.1.3: a crosswalk with no data rows (or none with a concept and a wave)
-*!        stops with the "no usable rows" message and r(2000); 0.1.2 stopped
-*!        with a bare "invalid syntax", r(198).  The stray-quote scan skips
-*!        a file with no rows.
-*! 0.1.2: tempfiles are quoted, so a temp folder whose path has a space
-*!        works; csv output quotes every string cell, so wording with a
-*!        line break stays one CSV field; a wave in which every wording is
-*!        blank still counts as a wave (its items are not fielded there).
-*! 0.1.1: .csv crosswalks (and compare() vintages) are read with
-*!        bindquote(strict), so wording or option lists with line breaks
-*!        stay in one cell instead of splitting into dropped fragment rows.
-*!        A stray-quote rule guards it: when a cell has a line break and
-*!        a later line of that cell looks like a data row (at least k-1
-*!        delimiters for k columns; for k <= 2 also an id-like leading
-*!        token), an unmatched quote such as an inch mark joined rows, so
-*!        cxchangelog warns and uses loose binding.  Otherwise strict is
-*!        kept silently.  strictquotes skips the rule.
+* 0.1.3  11dec2026  no usable rows: message and r(2000)
+* 0.1.2  09nov2026  csv output quotes every string cell; a wave with only blank
+*                   wordings counts as a wave
+* 0.1.1  09nov2026  quoted cells in .csv crosswalks and compare() vintages may
+*                   contain line breaks; stray-quote rule; strictquotes
+* 0.1.0  06jul2026  first release
 *
 *  version 16.0: no feature above the 16.0 baseline is required; 16.0 is the
 *  floor the package is tested against.  marksample is not used because the
