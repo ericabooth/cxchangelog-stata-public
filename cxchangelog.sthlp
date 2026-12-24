@@ -220,7 +220,7 @@ frozen crosswalk:{p_end}
 
 {phang2}{cmd:. cxchangelog using item_changes_w10.xlsx, wave(wave) concept(concept_id) wording(q_text) options(options) study(study) summary compare(item_changes_w9.xlsx) out(codebook_w10) replace}{p_end}
 
-{pstd}The same, but as a set of .csv files:{p_end}
+{pstd}The items grid and the wave summary only, as .csv files:{p_end}
 
 {phang2}{cmd:. cxchangelog using item_changes_w10.xlsx, wave(wave) concept(concept_id) wording(q_text) summary csv out(codebook_w10) replace}{p_end}
 
