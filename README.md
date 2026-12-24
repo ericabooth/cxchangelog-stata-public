@@ -30,7 +30,7 @@ are no dependencies beyond Stata 16.0.
 From GitHub:
 
 ```stata
-net install cxchangelog, from("https://raw.githubusercontent.com/ericabooth/cxchangelog-stata-public/main/") replace force
+net install cxchangelog, from("https://raw.githubusercontent.com/ericabooth/cxchangelog-stata-public/main/") replace
 help cxchangelog
 ```
 
