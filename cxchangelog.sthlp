@@ -121,8 +121,8 @@ command writes {it:stub}{cmd:.xlsx}; with {cmd:csv} it writes
 {it:stub}{cmd:_coverage.csv}, {it:stub}{cmd:_summary.csv}, and
 {it:stub}{cmd:_compare.csv} as applicable.  Every string cell of a .csv
 output is quoted, so a wording with a line break stays one field; read such a
-file back with {cmd:import delimited ..., bindquote(strict)}.  Any .xlsx/.xls/.csv extension
-typed in {cmd:out()} is stripped first.{p_end}
+file back with {cmd:import delimited ..., varnames(1) bindquote(strict)}.  Any
+.xlsx/.xls/.csv extension typed in {cmd:out()} is stripped first.{p_end}
 
 {phang}{cmd:replace} permits overwriting; without it an existing output file
 stops the command with error 602.{p_end}
