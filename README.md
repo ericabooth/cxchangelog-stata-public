@@ -130,7 +130,7 @@ See `help cxchangelog` for details on every option.
 
 - **0.1.3** (2026-12-11): a crosswalk with no data rows, or with no row that has both a concept and a wave, stops with the message `no usable rows` and r(2000).
 - **0.1.2** (2026-11-09): with `csv`, every string cell is quoted, so a wording or option list with a line break stays in one field. A wave whose wordings are all blank counts as a wave with nothing fielded.
-- **0.1.1** (2026-11-09): quoted cells in a `.csv` crosswalk, or in a `.csv` vintage for `compare()`, may contain line breaks. The stray-quote rule under Limits checks such files, and the new `strictquotes` option turns it off.
+- **0.1.1** (2026-11-09): quoted cells in a `.csv` crosswalk, or in a `.csv` vintage for `compare()`, may contain line breaks. The stray-quote rule under Limitations checks such files, and the new `strictquotes` option turns it off.
 - **0.1.0** (2026-07-06): first release.
 
 ## License
