@@ -28,6 +28,7 @@ program define cxchangelog, rclass
         [ OPTions(name) STudy(name) SUMmary COMPare(string)         ///
           OUT(string) CSV REPlace STRICTQuotes                   ///
           HIGHlight(string) CODE(string) ]
+    mata: _cxc_plain("out")
 
     * ---- options deferred to a later release --------------------------------
     if `"`highlight'"' != "" {
@@ -94,15 +95,19 @@ program define cxchangelog, rclass
         }
     }
     * the crosswalk and the compare() file are never written to
-    forvalues j = 1/`ncheck' {
+    * (compared by name first; with replace, also a link to one of them)
+    foreach how in same link {
+      forvalues j = 1/`ncheck' {
         foreach f in using compare {
             local clash 0
-            if `"``f''"' != "" mata: st_local("clash", strofreal(_cxc_path(st_local("chk`j'")) == _cxc_path(st_local("`f'"))))
+            if "`how'" == "link" & "`replace'" == "" continue
+            if `"``f''"' != "" mata: st_local("clash", strofreal(_cxc_`how'(st_local("chk`j'"), st_local("`f'"))))
             if `clash' {
                 di as err `"output file `chk`j'' is also an input file; choose another out()"'
                 exit 198
             }
         }
+      }
     }
     if "`replace'" == "" {
         forvalues j = 1/`ncheck' {
@@ -491,19 +496,86 @@ string scalar _cxc_wavename(string scalar key)
     return(usubstr(strtoname(s), 1, 28))
 }
 
-// a file name in the form used to compare two names: a leading ~ is the home
-// folder, the path is complete, and letter case and the two ways to store an
-// accented letter do not count
-string scalar _cxc_path(string scalar f)
+// 1 when two names refer to one file: linked folders are followed, and letter
+// case and the two ways to store an accented letter do not count
+real scalar _cxc_same(string scalar a, string scalar b)
 {
-    string scalar p, home
+    return(ustrlower(ustrnormalize(_cxc_full(a), "nfc")) == ustrlower(ustrnormalize(_cxc_full(b), "nfc")))
+}
+
+// the full name of a file: linked folders in its path are followed
+string scalar _cxc_full(string scalar f)
+{
+    string scalar p, d, b, w
 
     p = f
     if (p == "~" | substr(p, 1, 2) == "~/") {
-        home = st_macroexpand(char(96) + ": environment HOME" + char(39))
-        if (home != "") p = home + substr(p, 2, .)
+        d = st_macroexpand(char(96) + ": environment HOME" + char(39))
+        if (d != "") p = d + substr(p, 2, .)
     }
-    return(ustrlower(ustrnormalize(pathresolve(pwd(), p), "nfc")))
+    w = pwd()
+    pathsplit(pathresolve(w, p), d = "", b = "")
+    // the last / matters: without it, _chdir() leaves out a .. at the end
+    if (d != "") {
+        if (_chdir(d + "/") == 0) d = pwd()
+        (void) _chdir(w)
+    }
+    return(pathjoin(d, b))
+}
+
+// 1 when out is a link to the file in, or in is a link to out.  Two names with
+// the same bytes are told apart by writing out again as a separate file, so
+// that a later write to out cannot change in.
+real scalar _cxc_link(string scalar out0, string scalar in0)
+{
+    real scalar   fh, gone
+    string scalar s, out, in
+
+    out = _cxc_full(out0)
+    in = _cxc_full(in0)
+    if (!fileexists(out) | !fileexists(in)) return(0)
+    s = _cxc_bytes(out, .)
+    if (s == "") return(0)
+    if (s != _cxc_bytes(in, strlen(s))) return(0)
+    if (_unlink(out)) return(0)
+    gone = !fileexists(in)
+    fh = fopen(out, "w")
+    fwrite(fh, s)
+    fclose(fh)
+    return(gone)
+}
+
+// all bytes of a file; "" if its size is not want, or is over 1 GB
+string scalar _cxc_bytes(string scalar f, real scalar want)
+{
+    real scalar   fh, n
+    string scalar s
+
+    fh = _fopen(f, "r")
+    if (fh < 0) return("")
+    fseek(fh, 0, 1)
+    n = ftell(fh)
+    fseek(fh, 0, -1)
+    s = (n > 0 & n <= 1e9 & (want >= . | n == want) ? fread(fh, n) : "")
+    fclose(fh)
+    return(s)
+}
+
+// stop when the value of an option contains a character that Stata would expand
+void _cxc_plain(string scalar opts)
+{
+    string rowvector o
+    string scalar    s
+    real scalar      i
+
+    o = tokens(opts)
+    for (i = 1; i <= cols(o); i++) {
+        s = st_local(o[i])
+        if (strpos(s, char(96)) | regexm(s, "[" + char(36) + "]([A-Za-z_]|" + char(123) + ")")) {
+            errprintf("%s() may not contain a backtick or a dollar sign followed by a letter\n", o[i])
+            exit(198)
+        }
+    }
 }
 
 // add the string variable wave: the wave key (local wlab#) of each row
