@@ -29,8 +29,7 @@ concept per wave, saved as {cmd:.xlsx}, {cmd:.xls}, or {cmd:.csv}.  Each
 {it:column} argument names a column of that file (as imported by
 {help import excel} or {help import delimited}), not a variable in memory.
 A {cmd:.csv} crosswalk is read with {cmd:bindquote(strict)}, so a quoted
-wording or option list that contains a line break stays in one cell (0.1.0
-split such a cell into fragment rows and silently kept only the first line),
+wording or option list that contains a line break stays in one cell,
 subject to the stray-quote rule described under {opt strictquotes}.
 
 {synoptset 24 tabbed}{...}
