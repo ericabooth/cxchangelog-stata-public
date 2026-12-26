@@ -2,17 +2,16 @@
 
 Rebuild a cross-wave survey codebook from a long-format crosswalk, in Stata.
 
-A survey that runs for years accumulates a quiet liability: questions get
-reworded, response options get added, items get dropped, and after enough
-waves nobody can say for certain what changed when. Reconstructing that
+Over the years of a survey, questions get reworded, response options get
+added, items get dropped, and after enough waves nobody can say for certain what changed when. Reconstructing that
 history by hand, comparing spreadsheets wave against wave, takes an afternoon
 every cycle and invites errors each time. `cxchangelog` regenerates the
 whole inventory from one long-format crosswalk file (one row per concept per
 wave, saved as `.xlsx`, `.xls`, or `.csv`), so the answer to "did we change
 this question in 2024?" is the same no matter who runs it.
 
-Given the crosswalk and three column mappings (the wave identifier, the
-stable concept id, and the question wording), the command writes an
+Given the crosswalk and the names of its columns for the wave identifier, the
+stable concept id, and the question wording, the command writes an
 items-by-wave grid (one row per concept, one wording column per wave, blank
 cell = not fielded), counts what was added, removed, and reworded wave over
 wave, and can diff the entire crosswalk against a frozen prior vintage to
@@ -101,7 +100,7 @@ See `help cxchangelog` for details on every option.
   cell. Strict binding also treats one stray unmatched double quote (an inch
   mark, as in `Screen size 5" or more?`) as the start of a quoted field, so
   later rows can fold into one cell with no error. Unless `strictquotes` is
-  given, `cxchangelog` then applies one stray-quote rule:
+  given, `cxchangelog` then applies this stray-quote rule:
   - If no string cell contains a line break, the strict result is kept (one
     read of the file, nothing printed).
   - Otherwise each cell with a line break is split at its line breaks. A line
@@ -128,6 +127,7 @@ See `help cxchangelog` for details on every option.
 
 ## Changes
 
+- **0.1.4** (2026-12-27): a `.csv` crosswalk saved as UTF-8 keeps its accented letters, and every `.csv` column is read as text, so ids such as `007` keep their zeros. An output file may not have the name of the crosswalk or of the `compare()` file.
 - **0.1.3** (2026-12-11): a crosswalk with no data rows, or with no row that has both a concept and a wave, stops with the message `no usable rows` and r(2000).
 - **0.1.2** (2026-11-09): with `csv`, every string cell is quoted, so a wording or option list with a line break stays in one field. A wave whose wordings are all blank counts as a wave with nothing fielded.
 - **0.1.1** (2026-11-09): quoted cells in a `.csv` crosswalk, or in a `.csv` vintage for `compare()`, may contain line breaks. The stray-quote rule under Limitations checks such files, and the new `strictquotes` option turns it off.

@@ -1,5 +1,9 @@
-*! version 0.1.3  20261211  Eric A. Booth, Sr Researcher, Texas 2036
+*! version 0.1.4  20261227  Eric A. Booth, Sr Researcher, Texas 2036
 *! cxchangelog: rebuild a cross-wave survey codebook from a long-format crosswalk
+* 0.1.4  27dec2026  a .csv saved as UTF-8 keeps its accented letters, and every
+*                   .csv column is read as text, so ids keep leading zeros;
+*                   an output file may not be the crosswalk or the compare()
+*                   file
 * 0.1.3  11dec2026  no usable rows: message and r(2000)
 * 0.1.2  09nov2026  csv output quotes every string cell; a wave with only blank
 *                   wordings counts as a wave
@@ -84,9 +88,24 @@ program define cxchangelog, rclass
             }
         }
     }
+    * the crosswalk and the compare() file are never written to
+    forvalues j = 1/`ncheck' {
+        foreach f in using compare {
+            local clash 0
+            if `"``f''"' != "" mata: st_local("clash", strofreal(strlower(pathresolve(pwd(), st_local("chk`j'"))) == strlower(pathresolve(pwd(), st_local("`f'")))))
+            if `clash' {
+                di as err `"output file `chk`j'' is also an input file; choose another out()"'
+                exit 198
+            }
+        }
+    }
     if "`replace'" == "" {
         forvalues j = 1/`ncheck' {
             capture confirm new file `"`chk`j''"'
+            if _rc & _rc != 602 {
+                di as err `"cannot write output file `chk`j''; check the folder in out()"'
+                exit _rc
+            }
             if _rc {
                 di as err `"output file `chk`j'' already exists; specify the replace option"'
                 exit 602
@@ -298,7 +317,7 @@ program define cxchangelog, rclass
     }
 
     * ---- header -----------------------------------------------------------------------
-    di as txt _n "cxchangelog 0.1.3"
+    di as txt _n "cxchangelog 0.1.4"
     di as txt "  crosswalk: " as res `"`using'"'
     di as txt "  concepts: " as res `n_concepts' as txt "    waves: " as res `n_waves'
     di as txt "  wave-over-wave: " as res `n_added' as txt " added, "  ///
@@ -389,6 +408,10 @@ program define _cxc_qguard
     gettoken fname 0 : 0, parse(" ,")
     syntax , [STRICTQuotes NOWARN DELIMiters(string asis) *]
     local dl `delimiters'
+    * valid UTF-8 is read as UTF-8; anything else with the default encoding
+    local enc ""
+    mata: _cxc_utf8(st_local("fname"))
+    local options `"`options' stringcols(_all) `enc'"'
     if `"`delimiters'"' != "" local options `"`options' delimiters(`delimiters')"'
     c_local qg_status ""
     c_local qg_nloose ""
@@ -436,6 +459,20 @@ program define _cxc_qguard
 end
 
 mata:
+// set local enc when the bytes of the file are valid UTF-8
+void _cxc_utf8(string scalar fname)
+{
+    real scalar   fh
+    string scalar s, chunk
+
+    fh = _fopen(fname, "r")
+    if (fh < 0) return
+    s = ""
+    while ((chunk = fread(fh, 1000000)) != J(0, 0, "")) s = s + chunk
+    fclose(fh)
+    if (ustrinvalidcnt(s) == 0) st_local("enc", `"encoding("utf-8")"')
+}
+
 // stray-quote rule (see _cxc_qguard): sets locals qg_ml (some string cell
 // has a line break), qg_hit (some later line looks like a data row), and
 // qg_obs/qg_var (the first such cell: lowest row, then leftmost column)
@@ -700,6 +737,10 @@ program define _cxc_prep, rclass
     local k = r(max)
     forvalues i = 1/`k' {
         quietly levelsof _cxwkey if _cxworder == `i', local(kk)
+        if `: word count `kk'' > 1 {
+            local kk : word 1 of `kk'
+            local kk `"`"`kk'"'"'
+        }
         local wkeys `"`wkeys' `kk'"'
     }
 
@@ -711,7 +752,7 @@ program define _cxc_prep, rclass
     }
 
     * one row per concept per wave
-    capture isid _cxconcept _cxwkey
+    capture isid _cxconcept _cxworder
     if _rc {
         di as err "`tag' has more than one row for the same concept and wave; keep one row per concept per wave"
         exit 459

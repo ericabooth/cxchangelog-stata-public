@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 0.1.3  2026-12-11}{...}
+{* *! version 0.1.4  2026-12-27}{...}
 {viewerjumpto "Syntax" "cxchangelog##syntax"}{...}
 {viewerjumpto "Description" "cxchangelog##description"}{...}
 {viewerjumpto "Options" "cxchangelog##options"}{...}
@@ -30,7 +30,9 @@ concept per wave, saved as {cmd:.xlsx}, {cmd:.xls}, or {cmd:.csv}.  Each
 {help import excel} or {help import delimited}), not a variable in memory.
 A {cmd:.csv} crosswalk is read with {cmd:bindquote(strict)}, so a quoted
 wording or option list that contains a line break stays in one cell,
-subject to the stray-quote rule described under {opt strictquotes}.
+subject to the stray-quote rule described under {opt strictquotes}.  Every
+{cmd:.csv} column is read as text, so a concept id such as {cmd:007} keeps its
+zeros, and a file that is valid UTF-8 is read as UTF-8.
 
 {synoptset 24 tabbed}{...}
 {synopthdr}
@@ -123,8 +125,10 @@ output is quoted, so a wording with a line break stays one field; read such a
 file back with {cmd:import delimited ..., varnames(1) bindquote(strict)}.  Any
 .xlsx/.xls/.csv extension typed in {cmd:out()} is stripped first.{p_end}
 
-{phang}{cmd:replace} permits overwriting; without it an existing output file
-stops the command with error 602.{p_end}
+{phang}{cmd:replace} permits overwriting the output files; without it an
+existing output file stops the command with error 602.  An output file may not
+have the name of the crosswalk or of the {cmd:compare()} file; that stops the
+command with error 198, with or without {cmd:replace}.{p_end}
 
 {phang}{opt strictquotes} skips the stray-quote rule below: a {cmd:.csv}
 crosswalk (and a {cmd:.csv} {cmd:compare()} vintage) is read with
@@ -214,8 +218,8 @@ read as a stray quote; specify {opt strictquotes} for such a file.{p_end}
 {phang2}{cmd:. cxchangelog using crosswalk.xlsx, wave(wave) concept(concept) wording(wording) summary out(codebook) replace}{p_end}
 {phang2}{cmd:. return list}{p_end}
 
-{pstd}Full call with modules, options text, and a diff against last year's
-frozen crosswalk:{p_end}
+{pstd}Your own files, with modules, options text, and a diff against last
+year's crosswalk:{p_end}
 
 {phang2}{cmd:. cxchangelog using item_changes_w10.xlsx, wave(wave) concept(concept_id) wording(q_text) options(options) study(study) summary compare(item_changes_w9.xlsx) out(codebook_w10) replace}{p_end}
 
