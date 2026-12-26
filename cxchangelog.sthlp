@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 0.1.5  2026-12-27}{...}
+{* *! version 0.1.6  2026-12-27}{...}
 {viewerjumpto "Syntax" "cxchangelog##syntax"}{...}
 {viewerjumpto "Description" "cxchangelog##description"}{...}
 {viewerjumpto "Options" "cxchangelog##options"}{...}

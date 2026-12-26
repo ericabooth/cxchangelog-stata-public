@@ -1,5 +1,8 @@
-*! version 0.1.5  20261227  Eric A. Booth, Sr Researcher, Texas 2036
+*! version 0.1.6  20261227  Eric A. Booth, Sr Researcher, Texas 2036
 *! cxchangelog: rebuild a cross-wave survey codebook from a long-format crosswalk
+* 0.1.6  27dec2026  the check that an output file is not also an input file reads
+*                   a leading ~ as the home folder and ignores the case of
+*                   accented letters
 * 0.1.5  27dec2026  wave names may contain apostrophes, dollar signs, and
 *                   backticks (Spring '22)
 * 0.1.4  27dec2026  a .csv saved as UTF-8 keeps its accented letters, and every
@@ -94,7 +97,7 @@ program define cxchangelog, rclass
     forvalues j = 1/`ncheck' {
         foreach f in using compare {
             local clash 0
-            if `"``f''"' != "" mata: st_local("clash", strofreal(strlower(pathresolve(pwd(), st_local("chk`j'"))) == strlower(pathresolve(pwd(), st_local("`f'")))))
+            if `"``f''"' != "" mata: st_local("clash", strofreal(_cxc_path(st_local("chk`j'")) == _cxc_path(st_local("`f'"))))
             if `clash' {
                 di as err `"output file `chk`j'' is also an input file; choose another out()"'
                 exit 198
@@ -150,9 +153,14 @@ program define cxchangelog, rclass
     forvalues i = 1/`n_waves' {
         mata: st_local("wlab`i'", st_global("_dta[_cxw`i']"))
         mata: st_local("cand", _cxc_wavename(st_local("wlab`i'")))
-        forvalues j = 1/`= `i' - 1' {
-            if "`cand'" == "`wname`j''" local cand "`cand'_`i'"
+        local n 0
+        local try "`cand'"
+        while `: list try in wcols' {
+            local ++n
+            local try "`cand'_`i'"
+            if `n' > 1 local try = usubstr("`cand'", 1, 24) + "_`i'_`n'"
         }
+        local cand "`try'"
         local wname`i' "`cand'"
         local wcols `wcols' `cand'
     }
@@ -312,7 +320,7 @@ program define cxchangelog, rclass
     }
 
     * ---- header -----------------------------------------------------------------------
-    di as txt _n "cxchangelog 0.1.5"
+    di as txt _n "cxchangelog 0.1.6"
     di as txt "  crosswalk: " as res `"`using'"'
     di as txt "  concepts: " as res `n_concepts' as txt "    waves: " as res `n_waves'
     di as txt "  wave-over-wave: " as res `n_added' as txt " added, "  ///
@@ -481,6 +489,21 @@ string scalar _cxc_wavename(string scalar key)
 
     s = subinstr(subinstr("w" + key, char(9), "_"), char(96), "_")
     return(usubstr(strtoname(s), 1, 28))
+}
+
+// a file name in the form used to compare two names: a leading ~ is the home
+// folder, the path is complete, and letter case and the two ways to store an
+// accented letter do not count
+string scalar _cxc_path(string scalar f)
+{
+    string scalar p, home
+
+    p = f
+    if (p == "~" | substr(p, 1, 2) == "~/") {
+        home = st_macroexpand(char(96) + ": environment HOME" + char(39))
+        if (home != "") p = home + substr(p, 2, .)
+    }
+    return(ustrlower(ustrnormalize(pathresolve(pwd(), p), "nfc")))
 }
 
 // add the string variable wave: the wave key (local wlab#) of each row
