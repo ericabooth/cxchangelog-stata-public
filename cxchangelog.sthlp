@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 0.1.4  2026-12-27}{...}
+{* *! version 0.1.5  2026-12-27}{...}
 {viewerjumpto "Syntax" "cxchangelog##syntax"}{...}
 {viewerjumpto "Description" "cxchangelog##description"}{...}
 {viewerjumpto "Options" "cxchangelog##options"}{...}
@@ -84,7 +84,8 @@ workbook, one sheet per table) or, with {cmd:csv}, with
 {phang}{cmd:wave(}{it:column}{cmd:)} names the wave identifier.  Waves are
 ordered numerically when every wave value is a number (1, 2, 3 or 2022, 2023,
 ...), and alphabetically otherwise.  Wave columns in the wide sheets are named
-{cmd:w}{it:value} (for example {cmd:w1}, {cmd:w2023}).{p_end}
+{cmd:w}{it:value} (for example {cmd:w1}, {cmd:w2023}), with {cmd:_} in place of
+characters that a variable name cannot contain.{p_end}
 
 {phang}{cmd:concept(}{it:column}{cmd:)} names the stable id that links the
 same question across waves.  The crosswalk must have at most one row per
@@ -114,7 +115,8 @@ crosswalk (same column names as the main file) and reports every concept-wave
 cell that differs: {cmd:added} (in the current file only), {cmd:removed} (in
 the prior file only), or {cmd:reworded} (in both, with different wording).
 The diff is exported as the {cmd:compare} sheet when at least one difference
-exists.{p_end}
+exists.  With {cmd:csv} and no difference, a {cmd:_compare.csv} file from an
+earlier run stays in place, and a note names it.{p_end}
 
 {phang}{cmd:out(}{it:stub}{cmd:)} sets the output name.  Without {cmd:csv} the
 command writes {it:stub}{cmd:.xlsx}; with {cmd:csv} it writes

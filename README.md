@@ -129,6 +129,7 @@ See `help cxchangelog` for details on every option.
 
 ## Changes
 
+- **0.1.5** (2026-12-27): wave names may contain apostrophes, dollar signs, and backticks (`Spring '22`).
 - **0.1.4** (2026-12-27): a `.csv` crosswalk saved as UTF-8 keeps its accented letters, and every `.csv` column is read as text, so ids such as `007` keep their zeros. An output file may not have the name of the crosswalk or of the `compare()` file.
 - **0.1.3** (2026-12-11): a crosswalk with no data rows, or with no row that has both a concept and a wave, stops with the message `no usable rows` and r(2000).
 - **0.1.2** (2026-11-09): with `csv`, every string cell is quoted, so a wording or option list with a line break stays in one field. A wave whose wordings are all blank counts as a wave with nothing fielded.

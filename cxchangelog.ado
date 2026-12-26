@@ -1,5 +1,7 @@
-*! version 0.1.4  20261227  Eric A. Booth, Sr Researcher, Texas 2036
+*! version 0.1.5  20261227  Eric A. Booth, Sr Researcher, Texas 2036
 *! cxchangelog: rebuild a cross-wave survey codebook from a long-format crosswalk
+* 0.1.5  27dec2026  wave names may contain apostrophes, dollar signs, and
+*                   backticks (Spring '22)
 * 0.1.4  27dec2026  a .csv saved as UTF-8 keeps its accented letters, and every
 *                   .csv column is read as text, so ids keep leading zeros;
 *                   an output file may not be the crosswalk or the compare()
@@ -143,15 +145,11 @@ program define cxchangelog, rclass
     _cxc_prep, `pass' tag(the crosswalk file)
     local n_concepts = r(n_concepts)
     local n_waves    = r(n_waves)
-    local wkeys      `"`r(wkeys)'"'
 
     * column-safe names for the wave columns of the wide sheets
-    local i 0
-    foreach kk of local wkeys {
-        local ++i
-        local wlab`i' `"`kk'"'
-        local cand = strtoname(`"w`kk'"')
-        if strlen("`cand'") > 28 local cand = substr("`cand'", 1, 28)
+    forvalues i = 1/`n_waves' {
+        mata: st_local("wlab`i'", st_global("_dta[_cxw`i']"))
+        mata: st_local("cand", _cxc_wavename(st_local("wlab`i'")))
         forvalues j = 1/`= `i' - 1' {
             if "`cand'" == "`wname`j''" local cand "`cand'_`i'"
         }
@@ -185,10 +183,7 @@ program define cxchangelog, rclass
         local n_removed = r(sum)
         summarize reworded, meanonly
         local n_changes = r(sum)
-        gen wave = ""
-        forvalues i = 1/`n_waves' {
-            replace wave = `"`wlab`i''"' if _cxworder == `i'
-        }
+        mata: _cxc_wavevar()
         order wave fielded added removed reworded
         drop _cxworder
         tempfile fsum
@@ -255,7 +250,7 @@ program define cxchangelog, rclass
         _cxc_fillw _cxword `n_waves'
         forvalues i = 1/`n_waves' {
             rename _cxword`i' `wname`i''
-            label variable `wname`i'' `"wording in wave `wlab`i''"'
+            mata: st_varlabel("`wname`i''", usubstr("wording in wave " + st_local("wlab`i'"), 1, 80))
         }
         rename _cxconcept concept
         if "`study'" != "" rename _cxstudy study
@@ -278,7 +273,7 @@ program define cxchangelog, rclass
             _cxc_fillw _cxopt `n_waves'
             forvalues i = 1/`n_waves' {
                 rename _cxopt`i' `wname`i''
-                label variable `wname`i'' `"response options in wave `wlab`i''"'
+                mata: st_varlabel("`wname`i''", usubstr("response options in wave " + st_local("wlab`i'"), 1, 80))
             }
             rename _cxconcept concept
             sort concept
@@ -303,7 +298,7 @@ program define cxchangelog, rclass
                 if _rc gen _cxone`i' = 0
                 rename _cxone`i' `wname`i''
                 replace `wname`i'' = 0 if missing(`wname`i'')
-                label variable `wname`i'' `"items fielded in wave `wlab`i''"'
+                mata: st_varlabel("`wname`i''", usubstr("items fielded in wave " + st_local("wlab`i'"), 1, 80))
             }
             rename _cxstudy study
             sort study
@@ -317,7 +312,7 @@ program define cxchangelog, rclass
     }
 
     * ---- header -----------------------------------------------------------------------
-    di as txt _n "cxchangelog 0.1.4"
+    di as txt _n "cxchangelog 0.1.5"
     di as txt "  crosswalk: " as res `"`using'"'
     di as txt "  concepts: " as res `n_concepts' as txt "    waves: " as res `n_waves'
     di as txt "  wave-over-wave: " as res `n_added' as txt " added, "  ///
@@ -347,7 +342,13 @@ program define cxchangelog, rclass
         }
         di as txt _n "Differences vs " as res `"`compare'"' as txt ": " as res `n_diff'
         if `n_diff' > 0 list concept wave status, noobs sep(0) abbreviate(12)
-        else di as txt "  (no compare sheet written: the two vintages match)"
+        else {
+            di as txt "  (no compare sheet written: the two vintages match)"
+            if "`csv'" != "" {
+                capture confirm file `"`f_compare'"'
+                if !_rc di as txt `"  (`f_compare' is from an earlier run)"'
+            }
+        }
     }
 
     restore
@@ -459,6 +460,43 @@ program define _cxc_qguard
 end
 
 mata:
+// store the key of each wave 1..k in _dta[_cxw#].  Wave keys stay out of macro
+// expansion, so a wave may be named Spring '22 or $5 trial
+void _cxc_wavekeys(real scalar k)
+{
+    string colvector key
+    real colvector   w
+    real scalar      i
+
+    key = st_sdata(., "_cxwkey")
+    w   = st_data(., "_cxworder")
+    for (i=1; i<=k; i++) st_global("_dta[_cxw" + strofreal(i) + "]", sort(select(key, w :== i), 1)[1])
+}
+
+// column name for a wave key.  strtoname() leaves a tab and a backtick as they
+// are, so both become _ first
+string scalar _cxc_wavename(string scalar key)
+{
+    string scalar s
+
+    s = subinstr(subinstr("w" + key, char(9), "_"), char(96), "_")
+    return(usubstr(strtoname(s), 1, 28))
+}
+
+// add the string variable wave: the wave key (local wlab#) of each row
+void _cxc_wavevar()
+{
+    string colvector s
+    real colvector   w
+    real scalar      i
+
+    w = st_data(., "_cxworder")
+    s = J(rows(w), 1, "")
+    for (i=1; i<=rows(w); i++) s[i] = st_local("wlab" + strofreal(w[i]))
+    (void) st_addvar(max((1, max(strlen(s)))), "wave")
+    st_sstore(., "wave", s)
+}
+
 // set local enc when the bytes of the file are valid UTF-8
 void _cxc_utf8(string scalar fname)
 {
@@ -664,7 +702,8 @@ end
 *   _cxword     question wording (trimmed string; nonblank)
 *   _cxopt      response options ("" when options() not given)
 *   _cxstudy    study/module tag ("" when study() not given)
-* Returns r(n_concepts), r(n_waves), and r(wkeys) (wave keys in order).
+* Returns r(n_concepts) and r(n_waves), and leaves the wave keys, in order, in
+* the characteristics _dta[_cxw1], _dta[_cxw2], ...
 * ---------------------------------------------------------------------------
 program define _cxc_prep, rclass
     version 16.0
@@ -735,14 +774,7 @@ program define _cxc_prep, rclass
     quietly egen int _cxworder = group(_cxwnum)
     quietly summarize _cxworder, meanonly
     local k = r(max)
-    forvalues i = 1/`k' {
-        quietly levelsof _cxwkey if _cxworder == `i', local(kk)
-        if `: word count `kk'' > 1 {
-            local kk : word 1 of `kk'
-            local kk `"`"`kk'"'"'
-        }
-        local wkeys `"`wkeys' `kk'"'
-    }
+    mata: _cxc_wavekeys(`k')
 
     * usable rows: a fielded item has a concept, a wave, and a nonblank wording
     quietly drop if _cxword == ""
@@ -767,5 +799,4 @@ program define _cxc_prep, rclass
     quietly count if `tg'
     return scalar n_concepts = r(N)
     return scalar n_waves = `k'
-    return local wkeys `"`wkeys'"'
 end
