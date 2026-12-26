@@ -3,9 +3,7 @@
 Rebuild a cross-wave survey codebook from a long-format crosswalk, in Stata.
 
 Over the years of a survey, questions get reworded, response options get
-added, items get dropped, and after enough waves nobody can say for certain what changed when. Reconstructing that
-history by hand, comparing spreadsheets wave against wave, takes an afternoon
-every cycle and invites errors each time. `cxchangelog` regenerates the
+added, and items get dropped. `cxchangelog` regenerates the
 whole inventory from one long-format crosswalk file (one row per concept per
 wave, saved as `.xlsx`, `.xls`, or `.csv`), so the answer to "did we change
 this question in 2024?" is the same no matter who runs it.
