@@ -26,7 +26,11 @@ are no dependencies beyond Stata 16.0.
 
 ## Install
 
-From GitHub:
+```stata
+ssc install cxchangelog
+```
+
+To install the development version from this repository instead:
 
 ```stata
 net install cxchangelog, from("https://raw.githubusercontent.com/ericabooth/cxchangelog-stata-public/main/") replace
