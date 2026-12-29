@@ -1,26 +1,27 @@
 # cxchangelog
 
-Rebuild a cross-wave survey codebook from a long-format crosswalk, in Stata.
+`cxchangelog` builds a cross-wave survey codebook in Stata from a long-format
+crosswalk.
 
 Over the years of a survey, questions get reworded, response options get
-added, and items get dropped. `cxchangelog` regenerates the
-whole inventory from one long-format crosswalk file (one row per concept per
-wave, saved as `.xlsx`, `.xls`, or `.csv`), so the answer to "did we change
+added, and items get dropped. `cxchangelog` rebuilds the full record of those
+changes from one crosswalk file (one row per concept per wave, saved as
+`.xlsx`, `.xls`, or `.csv`), so the answer to "did we change
 this question in 2024?" is the same no matter who runs it.
 
 Given the crosswalk and the names of its columns for the wave identifier, the
 stable concept id, and the question wording, the command writes an
 items-by-wave grid (one row per concept, one wording column per wave, blank
-cell = not fielded), counts what was added, removed, and reworded wave over
-wave, and can diff the entire crosswalk against a frozen prior vintage to
-show exactly what shifted between releases. Optional mappings add an
+cell = not fielded) and counts what was added, removed, and reworded wave over
+wave. It can also compare the entire crosswalk with a saved earlier vintage to
+show what changed between releases. Optional mappings add an
 options-by-wave sheet (response-option text) and a study coverage matrix
 (fielded-item counts by study or module).
 
-The command writes everything to one Excel workbook, one sheet per table, or to one
-`.csv` file per table with the `csv` option. The command reads the crosswalk
-file itself; the data in memory are preserved and restored untouched. There
-are no dependencies beyond Stata 16.0.
+The output is one Excel workbook with one sheet per table, or one `.csv` file per
+table with the `csv` option. The command reads the crosswalk from its file, and it
+preserves and restores the data in memory. There are no dependencies beyond
+Stata 16.0.
 
 ## Install
 
@@ -116,13 +117,13 @@ See `help cxchangelog` for details on every option.
   - If any line looks like a data row, `cxchangelog` warns, naming the file,
     the row and column of the strict read where the joined cell starts, and
     the strict and loose row counts, and keeps the default loose result.
-    Every row survives, but the cell containing the stray quote runs to the end
+    No row is lost, but the cell containing the stray quote runs to the end
     of its line, so repair that cell upstream.
   - If none does, the line breaks are genuine multi-line wording: the strict
     result is kept and nothing is printed.
 
   A file with both a genuine multi-line wording and a stray quote gets the
-  warning and the loose result (the stray-quote reading wins, so the
+  warning and the loose result (the stray-quote rule applies, so the
   multi-line wording splits too); repair it upstream or save it as `.xlsx`. A
   genuine multi-line wording whose later line happens to contain k-1 delimiters
   is also read as a stray quote; use `strictquotes` for such a file.
