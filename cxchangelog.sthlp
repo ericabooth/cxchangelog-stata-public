@@ -62,18 +62,18 @@ zeros, and a file that is valid UTF-8 is read as UTF-8.
 {title:Description}
 
 {pstd}
-{cmd:cxchangelog} turns a long-format crosswalk of a multi-wave survey
-instrument into a cross-wave codebook.  A survey that runs for years
-accumulates reworded questions, added items, and dropped items; rebuilding
-that history by hand each cycle is slow and error-prone.  Given one row per
-concept per wave, {cmd:cxchangelog} produces an items-by-wave grid (one row
-per concept, one column per wave, cell = the wording fielded that wave, blank
-= not fielded), counts what was added, removed, and reworded wave over wave,
-and can diff the whole crosswalk against a frozen prior vintage.
+{cmd:cxchangelog} builds a cross-wave codebook from a long-format crosswalk of a
+multi-wave survey instrument.  Over the years of a survey, questions get
+reworded, items get added, and items get dropped, and rebuilding that history by
+hand each cycle is slow and error-prone.  Given one row per concept per wave,
+{cmd:cxchangelog} writes an items-by-wave grid (one row per concept, one column
+per wave, cell = the wording fielded that wave, blank = not fielded) and counts
+what was added, removed, and reworded wave over wave.  It can also compare the
+whole crosswalk with a saved earlier vintage.
 
 {pstd}
-The command reads the crosswalk file itself; the data in memory are preserved
-and restored untouched.  Results are written with {help export excel} (one
+The command reads the crosswalk from its file, and it preserves and restores the
+data in memory.  Results are written with {help export excel} (one
 workbook, one sheet per table) or, with {cmd:csv}, with
 {help export delimited} (one file per table).
 
@@ -123,13 +123,13 @@ command writes {it:stub}{cmd:.xlsx}; with {cmd:csv} it writes
 {it:stub}{cmd:_items.csv}, {it:stub}{cmd:_options.csv},
 {it:stub}{cmd:_coverage.csv}, {it:stub}{cmd:_summary.csv}, and
 {it:stub}{cmd:_compare.csv} as applicable.  Every string cell of a .csv
-output is quoted, so a wording with a line break stays one field; read such a
-file back with {cmd:import delimited ..., varnames(1) bindquote(strict)}.  Any
+output is quoted, so a wording with a line break stays one field.  To read such a
+file back, use {cmd:import delimited ..., varnames(1) bindquote(strict)}.  Any
 .xlsx/.xls/.csv extension typed in {cmd:out()} is stripped first.{p_end}
 
-{phang}{cmd:replace} permits overwriting the output files; without it an
+{phang}{cmd:replace} permits overwriting the output files.  Without it, an
 existing output file stops the command with error 602.  An output file may not
-have the name of the crosswalk or of the {cmd:compare()} file; that stops the
+have the name of the crosswalk or of the {cmd:compare()} file.  That stops the
 command with error 198, with or without {cmd:replace}.{p_end}
 
 {phang}{opt strictquotes} skips the stray-quote rule below: a {cmd:.csv}
@@ -137,12 +137,12 @@ crosswalk (and a {cmd:.csv} {cmd:compare()} vintage) is read with
 {cmd:bindquote(strict)}, with no check and no fallback to loose binding.  The
 option has no effect on {cmd:.xlsx} or {cmd:.xls} files.{p_end}
 
-{pstd}{bf:The stray-quote rule.}  A {cmd:.csv} is read once with
+{pstd}The stray-quote rule works as follows.  A {cmd:.csv} is read once with
 {cmd:bindquote(strict)}, so a quoted wording that contains the delimiter or a
 line break stays one cell.  Strict binding also treats one unmatched double
 quote, such as the inch mark in {cmd:Screen size 5" or more?}, as the start of
 a quoted field, so the rows after it can fold into a single cell and the
-codebook silently loses concepts.  Unless {opt strictquotes} is given,
+codebook loses concepts with no error.  Unless {opt strictquotes} is given,
 {cmd:cxchangelog} checks the strict result:{p_end}
 
 {p 8 10 2}o  If no string cell contains a line break, the strict result is
@@ -160,17 +160,17 @@ the file must contain such values.{p_end}
 {cmd:cxchangelog} prints a warning that names the file, the row and column of
 the strict read where the joined cell starts, and the strict and loose row
 counts, then reads the file again with the default loose binding and keeps
-that result.  Every row survives, but the cell that contains the stray quote runs
+that result.  No row is lost, but the cell that contains the stray quote runs
 to the end of its line, so repair that cell upstream.{p_end}
 {p 8 10 2}o  If no line looks like a data row, the line breaks are genuine
-multi-line wording: the strict result is kept and nothing is printed.{p_end}
+multi-line wording.  The strict result is kept and nothing is printed.{p_end}
 
 {pstd}A file with both a genuine multi-line wording and a stray quote gets the
-warning and the loose result: the stray-quote reading wins, so the multi-line
+warning and the loose result.  The stray-quote rule applies, so the multi-line
 wording splits too (its fragment rows are dropped as unusable).  Repair the
 stray quote upstream, or save the crosswalk as {cmd:.xlsx}.  A genuine
 multi-line wording whose later line happens to contain {it:k}-1 delimiters is also
-read as a stray quote; specify {opt strictquotes} for such a file.{p_end}
+read as a stray quote.  Specify {opt strictquotes} for such a file.{p_end}
 
 
 {marker output}{...}
@@ -234,21 +234,21 @@ year's crosswalk:{p_end}
 {title:Remarks}
 
 {pstd}
-{bf:What counts as a change.}  {cmd:reworded} compares consecutive fielded
+{cmd:reworded} compares consecutive fielded
 waves.  An item that skips a wave and returns with new wording is counted as
 removed and then added, not reworded.  Changes in {cmd:options()} text alone
-are not counted as rewordings in 0.1.x; they are visible in the
+are not counted as rewordings in 0.1.x, but they are visible in the
 {cmd:options_by_wave} sheet.
 
 {pstd}
-{bf:Column names.}  The column arguments must match the names produced by
+The column arguments must match the names produced by
 {help import excel} (header row) or {help import delimited}, which may adjust
 invalid names.  Columns named {cmd:_cx*} are reserved by the command.  Only
 the first worksheet of an .xlsx input is read.
 
 {pstd}
-{bf:Deferred to v0.2.}  {cmd:highlight()} and {cmd:code()} (per-cell lifecycle
-styling and codes in the workbook) are accepted in the syntax but exit with
+{cmd:highlight()} and {cmd:code()} (per-cell lifecycle styling and codes in the
+workbook) are planned for v0.2.  They are accepted in the syntax but exit with
 error 198 in 0.1.x.
 
 
@@ -268,4 +268,4 @@ Booth, E. A., and E. Teas.  January 2027.
 
 {pstd}
 Eric A. Booth, Sr Researcher, Texas 2036, 2026.
-Support: eric.a.booth@gmail.com.  MIT-licensed.
+Support: eric.a.booth@gmail.com.  MIT-licensed.{p_end}
